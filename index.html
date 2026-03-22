@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>KEROCU | HEX-COPY SYSTEM</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .panel {
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid #0f0;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            width: 450px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+        }
+        #progress-bar { width: 0%; height: 5px; background: #0f0; margin: 20px 0; transition: 0.1s; box-shadow: 0 0 10px #0f0; }
+        .status { font-size: 14px; margin-bottom: 10px; color: #fff; }
+        button {
+            background: transparent; color: #0f0; border: 1px solid #0f0;
+            padding: 12px 25px; cursor: pointer; font-weight: bold; border-radius: 10px;
+        }
+        button:hover:not(:disabled) { background: #0f0; color: #000; }
+        button:disabled { opacity: 0.3; }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h2 style="margin-top:0">KEROCU OBFUSCATOR</h2>
+    <div class="status" id="msg">Sistem Hazır. 10B Karakter Hedeflendi.</div>
+    <div style="background: #222; border-radius: 5px; overflow: hidden;">
+        <div id="progress-bar"></div>
+    </div>
+    <div id="count" style="font-size: 11px; color: #666; margin-bottom: 20px;">0 / 10,000,000,000</div>
+    <button id="actionBtn" onclick="runStream()">AKIŞI BAŞLAT</button>
+</div>
+
+<script>
+    let rawContent = "";
+    const target = 10000000000; // 10 Milyar
+    let current = 0;
+    const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
+
+    function runStream() {
+        const btn = document.getElementById('actionBtn');
+        btn.disabled = true;
+        document.getElementById('msg').innerText = "Veri Pano İçin Hazırlanıyor...";
+
+        function process() {
+            // RAM'i optimize etmek için her adımda 2 milyon karakter ekle
+            let chunk = "";
+            for(let i=0; i<2000000; i++) {
+                chunk += pool.charAt(Math.floor(Math.random() * pool.length));
+            }
+            
+            rawContent += chunk;
+            current += 2000000;
+
+            let percent = (current / target) * 100;
+            document.getElementById('progress-bar').style.width = percent + "%";
+            document.getElementById('count').innerText = current.toLocaleString() + " / 10,000,000,000";
+
+            if (current < target) {
+                // Tarayıcıyı dondurmamak için her parçadan sonra nefes aldırıyoruz
+                setTimeout(process, 0);
+            } else {
+                document.getElementById('msg').innerText = "VERİ HAZIR!";
+                btn.innerText = "PANOUYA KOPYALA";
+                btn.disabled = false;
+                btn.onclick = copyNow;
+            }
+        }
+        process();
+    }
+
+    async function copyNow() {
+        const msg = document.getElementById('msg');
+        msg.innerText = "Kopyalanıyor... (Lütfen bekleyin)";
+        
+        try {
+            // Modern Clipboard API kullanıyoruz
+            await navigator.clipboard.writeText(rawContent);
+            alert("10 Milyar Karakter Panoya Kopyalandı!");
+            msg.innerText = "Kopyalama Başarılı!";
+        } catch (err) {
+            // Eğer veri çok büyükse tarayıcı buraya düşer
+            console.error(err);
+            alert("HATA: 10GB veri tarayıcı panosu için çok büyük! Sistem limitlerine takıldı.");
+            msg.innerText = "Sistem Limiti Aşıldı.";
+        }
+    }
+</script>
+</body>
+</html>
